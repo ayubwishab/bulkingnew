@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AR Bulking & Shift Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2640;
+      --border: #263354;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-soft: rgba(16, 185, 129, 0.15);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --purple: #8b5cf6;
+      --purple-soft: rgba(139, 92, 246, 0.15);
+      --rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand h1 span {
+      color: var(--primary);
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .live-clock {
+      text-align: right;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .live-clock .time {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-clock .date-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* Date Navigator */
+    .date-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.94);
+    }
+
+    .date-center {
+      text-align: center;
+      flex: 1;
+    }
+
+    .date-center .selected-date {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .date-center .cycle-info {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .today-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Shift Banner */
+    .shift-banner {
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shift-banner.libur {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(19, 28, 49, 0.95));
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .shift-banner.shift1 {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(19, 28, 49, 0.95));
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .shift-banner.shift2 {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(19, 28, 49, 0.95));
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .shift-banner.shift3 {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(19, 28, 49, 0.95));
+      border-color: rgba(139, 92, 246, 0.45);
+    }
+
+    .shift-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .shift-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .libur .shift-badge { background: var(--primary-soft); color: var(--primary); }
+    .shift1 .shift-badge { background: var(--blue-soft); color: #60a5fa; }
+    .shift2 .shift-badge { background: var(--amber-soft); color: #fbbf24; }
+    .shift3 .shift-badge { background: var(--purple-soft); color: #a78bfa; }
+
+    .shift-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .shift-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .workout-tag {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .stat-sub {
+      font-size: 0.68rem;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Timeline Schedule */
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .task-card.done {
+      opacity: 0.6;
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.04);
+    }
+
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: 0.15s;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #0b1120;
+    }
+
+    .task-card.done .checkbox {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .task-content {
+      flex: 1;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .task-time {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .task-cat {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .task-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .task-detail {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .task-macros {
+      display: inline-flex;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: var(--surface-2);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    /* Workout & Guide Cards */
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-box h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .exercise-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .exercise-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .exercise-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .exercise-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .exercise-reps {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* Weight Tracker */
+    .weight-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .weight-input {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #06281e;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .weight-history {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .weight-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+    }
+
+    .bmi-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Cycle Strip */
+    .cycle-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .cycle-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-chip {
+      min-width: 54px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .day-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .day-chip .d-num {
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .day-chip .d-type {
+      font-size: 0.65rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--muted);
+    }
+
+    .day-chip.active .d-type {
+      color: var(--primary);
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>AR <span>Bulking</span> Tracker</h1>
+        <p>Target: 45 kg &rarr; 53 kg (Tinggi 168 cm)</p>
+      </div>
+      <div class="live-clock">
+        <div class="time" id="clock-time">--:--</div>
+        <div class="date-sub" id="clock-date">Memuat...</div>
+      </div>
+    </header>
+
+    <!-- Date Navigation -->
+    <div class="date-nav">
+      <button class="nav-btn" id="prev-day" aria-label="Hari Sebelumnya">&larr;</button>
+      <div class="date-center">
+        <div class="selected-date" id="selected-date-label">Rabu, 9 Des 2026</div>
+        <div class="cycle-info" id="cycle-day-label">Siklus Hari ke-1 dari 20</div>
+      </div>
+      <button class="today-pill" id="btn-today">Hari Ini</button>
+      <button class="nav-btn" id="next-day" aria-label="Hari Berikutnya">&rarr;</button>
+    </div>
+
+    <!-- 10-Day Mini Strip -->
+    <div class="cycle-strip" id="cycle-strip"></div>
+
+    <!-- Shift Status Card -->
+    <div class="shift-banner libur" id="shift-banner">
+      <div class="shift-top">
+        <div>
+          <span class="shift-badge" id="shift-badge">LIBUR HARI KE-1</span>
+          <div class="shift-title" id="shift-title">Hari Libur & Pemulihan Otot</div>
+          <div class="shift-desc" id="shift-desc">Fokus makan teratur 5x, belanja stok kost, dan latihan calisthenics.</div>
+        </div>
+        <div class="workout-tag" id="workout-tag">Latihan: FULL BODY</div>
+      </div>
+    </div>
+
+    <!-- Daily Macro & Task Progress -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Target Kalori</div>
+        <div class="stat-value" id="cal-progress">0 / 2.600</div>
+        <div class="stat-sub">kkal surplus sehat</div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="cal-bar" style="width: 0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Target Protein</div>
+        <div class="stat-value" id="prot-progress">0 / 85g</div>
+        <div class="stat-sub">pembentuk massa otot</div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="prot-bar" style="width: 0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Konsistensi</div>
+        <div class="stat-value" id="task-progress">0%</div>
+        <div class="stat-sub" id="task-count">0/0 jadwal selesai</div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="task-bar" style="width: 0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="jadwal">Jadwal Harian</button>
+      <button class="tab-btn" data-tab="olahraga">Olahraga & Stok</button>
+      <button class="tab-btn" data-tab="berat">Progres BB</button>
+    </div>
+
+    <!-- TAB 1: JADWAL HARIAN -->
+    <div class="tab-panel active" id="tab-jadwal">
+      <div class="schedule-list" id="schedule-list"></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+        <span style="font-size: 0.74rem; color: var(--muted);">Centang setiap jadwal yang sudah selesai</span>
+        <button class="reset-link" id="reset-day-btn">Reset Hari Ini</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: OLAHRAGA & STOK KOST -->
+    <div class="tab-panel" id="tab-olahraga">
+      <div class="card-box">
+        <h3>Panduan Calisthenics Kamar Kost (20–25 Menit)</h3>
+        <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;">
+          Lakukan 3–4x seminggu (terutama saat Libur & sebelum Shift 1/2). Istirahat 60–90 detik antar set.
+        </p>
+        <div class="exercise-item">
+          <div>
+            <div class="exercise-name">1. Push-Up (Dada, Bahu, Trisep)</div>
+            <div class="exercise-note">Turun perlahan 2 detik, dorong kuat ke atas.</div>
+          </div>
+          <div class="exercise-reps">4 Set &times; 8–12 Rep</div>
+        </div>
+        <div class="exercise-item">
+          <div>
+            <div class="exercise-name">2. Bodyweight Squat (Paha & Bokong)</div>
+            <div class="exercise-note">Otot terbesar tubuh; memicu hormon pertumbuhan otot.</div>
+          </div>
+          <div class="exercise-reps">4 Set &times; 15 Rep</div>
+        </div>
+        <div class="exercise-item">
+          <div>
+            <div class="exercise-name">3. Reverse Lunges (Kaki & Keseimbangan)</div>
+            <div class="exercise-note">Langkah bergantian kaki kiri dan kanan.</div>
+          </div>
+          <div class="exercise-reps">3 Set &times; 10/kaki</div>
+        </div>
+        <div class="exercise-item">
+          <div>
+            <div class="exercise-name">4. Plank (Otot Perut / Core)</div>
+            <div class="exercise-note">Tahan posisi lurus, kencangkan perut & bokong.</div>
+          </div>
+          <div class="exercise-reps">3 Set &times; 30–45 Dtk</div>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3>Checklist Belanja Stok Kost (Anti Ribet)</h3>
+        <div class="exercise-item">
+          <div>
+            <div class="exercise-name">Roti Gandum + Selai Kacang</div>
+            <div class="exercise-note">2 lembar + 2 sdm selai = &plusmn;350 kkal instan kapan saja.</div>
+          </div>
+          <div class="exercise-reps">Wajib Ada</div>
+        </div>
+        <div class="exercise-item">
+          <div>
+            <div class="exercise-name">Susu UHT Full Cream Plain (1 Liter / 250ml)</div>
+            <div class="exercise-note">Pengganti minuman manis; tinggi kalori & kalsium.</div>
+          </div>
+          <div class="exercise-reps">1–2 Gelas/Hari</div>
+        </div>
+        <div class="exercise-item">
+          <div>
+            <div class="exercise-name">Telur Ayam Rebus & Kacang Sangrai</div>
+            <div class="exercise-note">Camilan protein tinggi mudah dibawa di tas kerja.</div>
+          </div>
+          <div class="exercise-reps">2–3 Butir/Hari</div>
+        </div>
+        <div class="exercise-item">
+          <div>
+            <div class="exercise-name">Buah Pisang & Alpukat</div>
+            <div class="exercise-note">Sumber kalium pencegah kram kerja & lemak sehat.</div>
+          </div>
+          <div class="exercise-reps">1–2 Buah/Hari</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PROGRES BERAT BADAN -->
+    <div class="tab-panel" id="tab-berat">
+      <div class="card-box">
+        <h3>Target BMI Ideal (Tinggi 168 cm)</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;">
+          <div style="background: var(--surface-2); padding: 10px; border-radius: 10px;">
+            <div style="font-size: 0.72rem; color: var(--muted);">Posisi Awal (9 Des 2026)</div>
+            <div style="font-size: 1.1rem; font-weight: 800; color: var(--amber);">45,0 kg <span style="font-size: 0.75rem;">(BMI 15,9)</span></div>
+          </div>
+          <div style="background: var(--surface-2); padding: 10px; border-radius: 10px;">
+            <div style="font-size: 0.72rem; color: var(--muted);">Target Sehat (BMI 18,8)</div>
+            <div style="font-size: 1.1rem; font-weight: 800; color: var(--primary);">53,0 kg <span style="font-size: 0.75rem;">(+8,0 kg)</span></div>
+          </div>
+        </div>
+
+        <form class="weight-form" id="weight-form">
+          <input type="number" step="0.1" min="35" max="100" id="weight-input" class="weight-input" placeholder="Input BB terbaru (misal: 45.8)" required />
+          <button type="submit" class="btn-primary">Simpan BB</button>
+        </form>
+        <p style="font-size: 0.72rem; color: var(--muted); margin-top: 6px;">
+          *Timbang setiap 1 minggu sekali pagi hari setelah bangun tidur & buang air kecil, sebelum makan.
+        </p>
+
+        <div class="weight-history" id="weight-history"></div>
+      </div>
+    </div>
+
+    <footer>
+      Build by <strong style="color: var(--primary);">Ayub R</strong> <span id="copyright-year">2026</span> | <strong>AR Developer</strong>
+      <div style="font-size: 0.68rem; margin-top: 4px; opacity: 0.8;">
+        Konsistensi adalah kunci &bull; Data tersimpan otomatis di perangkatmu
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. MESIN ROTASI SHIFT 20 HARI (START: 9 DES 2026)
+    // Pola:
+    // Hari 1-2   (9-10 Des)  : Libur 2 Hari
+    // Hari 3-7   (11-15 Des) : Shift 3 (5 Hari)
+    // Hari 8-9   (16-17 Des) : Libur 2 Hari
+    // Hari 10-14 (18-22 Des) : Shift 2 (5 Hari)
+    // Hari 15    (23 Des)    : Libur 1 Hari
+    // Hari 16-20 (24-28 Des) : Shift 1 (5 Hari)
+    // ==========================================
+    const ANCHOR_DATE = new Date(2026, 11, 9); // 9 Desember 2026 (Bulan 0-indexed: 11 = Des)
+
+    const CYCLE_PATTERN = [
+      { type: 'libur', label: 'LIBUR HARI KE-1', title: 'Libur & Recovery Penuh', desc: 'Belanja stok kost, makan teratur 5x, dan latihan otot.', workout: 'Latihan: FULL BODY', hasWorkout: true },
+      { type: 'libur', label: 'LIBUR HARI KE-2', title: 'Libur & Persiapan Shift 3', desc: 'Tidur siang sore hari agar siap masuk Shift 3 besok malam.', workout: 'Istirahat / Stretching', hasWorkout: false },
+      { type: 'shift3', label: 'SHIFT 3 (HARI 1/5)', title: 'Kerja Shift Malam (23:00 - 07:00)', desc: 'Makan besar sebelum berangkat & camilan sebelum tidur pagi.', workout: 'Rest (Fokus Kerja)', hasWorkout: false },
+      { type: 'shift3', label: 'SHIFT 3 (HARI 2/5)', title: 'Kerja Shift Malam (23:00 - 07:00)', desc: 'Jaga hidrasi air putih di line & jangan lewatkan sarapan pagi.', workout: 'Latihan Ringan 15m', hasWorkout: true },
+      { type: 'shift3', label: 'SHIFT 3 (HARI 3/5)', title: 'Kerja Shift Malam (23:00 - 07:00)', desc: 'Pastikan tidur pagi minimal 6-7 jam dengan ruangan gelap.', workout: 'Rest (Fokus Kerja)', hasWorkout: false },
+      { type: 'shift3', label: 'SHIFT 3 (HARI 4/5)', title: 'Kerja Shift Malam (23:00 - 07:00)', desc: 'Bawa bekal telur rebus / pisang untuk jam istirahat malam.', workout: 'Latihan Ringan 15m', hasWorkout: true },
+      { type: 'shift3', label: 'SHIFT 3 (HARI 5/5)', title: 'Shift Malam Terakhir', desc: 'Pulang pagi tidur cukup, sore hari mulai geser jam tidur normal.', workout: 'Rest (Fokus Kerja)', hasWorkout: false },
+      { type: 'libur', label: 'LIBUR HARI KE-1', title: 'Libur Lepas Shift 3', desc: 'Normalisasi jam tidur malam & penuhi target 2.600 kkal.', workout: 'Latihan: UPPER BODY', hasWorkout: true },
+      { type: 'libur', label: 'LIBUR HARI KE-2', title: 'Libur & Persiapan Shift 2', desc: 'Latihan otot kaki & evaluasi timbangan mingguan.', workout: 'Latihan: LOWER & CORE', hasWorkout: true },
+      { type: 'shift2', label: 'SHIFT 2 (HARI 1/5)', title: 'Kerja Shift Siang (15:00 - 23:00)', desc: 'Sarapan + makan siang besar sebelum berangkat pabrik.', workout: 'Latihan Pagi 20m', hasWorkout: true },
+      { type: 'shift2', label: 'SHIFT 2 (HARI 2/5)', title: 'Kerja Shift Siang (15:00 - 23:00)', desc: 'Minum susu UHT + roti selai kacang sepulang kerja sebelum tidur.', workout: 'Rest (Fokus Kerja)', hasWorkout: false },
+      { type: 'shift2', label: 'SHIFT 2 (HARI 3/5)', title: 'Kerja Shift Siang (15:00 - 23:00)', desc: 'Jangan begadang setelah pulang shift agar otot pulih maksimal.', workout: 'Latihan Pagi 20m', hasWorkout: true },
+      { type: 'shift2', label: 'SHIFT 2 (HARI 4/5)', title: 'Kerja Shift Siang (15:00 - 23:00)', desc: 'Prioritaskan lauk ayam/ikan + tempe di warteg.', workout: 'Rest (Fokus Kerja)', hasWorkout: false },
+      { type: 'shift2', label: 'SHIFT 2 (HARI 5/5)', title: 'Shift Siang Terakhir', desc: 'Besok libur 1 hari; tetap penuhi kalori malam sepulang kerja.', workout: 'Latihan Pagi 20m', hasWorkout: true },
+      { type: 'libur', label: 'LIBUR 1 HARI', title: 'Libur Transisi ke Shift 1', desc: 'Tidur lebih awal malam ini (maksimal jam 21:30) untuk Shift 1.', workout: 'Latihan: FULL BODY', hasWorkout: true },
+      { type: 'shift1', label: 'SHIFT 1 (HARI 1/5)', title: 'Kerja Shift Pagi (07:00 - 15:00)', desc: 'Wajib sarapan berenergi sebelum berangkat ke pabrik.', workout: 'Rest (Adaptasi Pagi)', hasWorkout: false },
+      { type: 'shift1', label: 'SHIFT 1 (HARI 2/5)', title: 'Kerja Shift Pagi (07:00 - 15:00)', desc: 'Bawa 2 telur rebus + pisang untuk camilan istirahat pagi.', workout: 'Latihan Sore 20m', hasWorkout: true },
+      { type: 'shift1', label: 'SHIFT 1 (HARI 3/5)', title: 'Kerja Shift Pagi (07:00 - 15:00)', desc: 'Makan sore + susu UHT sepulang kerja sangat efektif naikkan BB.', workout: 'Rest (Fokus Kerja)', hasWorkout: false },
+      { type: 'shift1', label: 'SHIFT 1 (HARI 4/5)', title: 'Kerja Shift Pagi (07:00 - 15:00)', desc: 'Lakukan calisthenics sore sebelum mandi dan makan malam.', workout: 'Latihan Sore 20m', hasWorkout: true },
+      { type: 'shift1', label: 'SHIFT 1 (HARI 5/5)', title: 'Shift Pagi Terakhir', desc: 'Selamat! Besok masuk libur panjang 2 hari.', workout: 'Rest (Fokus Kerja)', hasWorkout: false }
+    ];
+
+    // ==========================================
+    // 2. TEMPLATE JADWAL MAKAN, OLAHRAGA & TIDUR PER SHIFT
+    // ==========================================
+    const SCHEDULES = {
+      libur: [
+        { id: 'l1', time: '07:00', cat: 'Makan Utama 1', title: 'Sarapan Padat Gizi', detail: 'Nasi 1,5 porsi + 2 telur dadar/ceplok + tempe orek + sayur.', cal: 650, prot: 26 },
+        { id: 'l2', time: '10:30', cat: 'Camilan 1', title: 'Buah & Susu Full Cream', detail: '1 buah pisang/alpukat + 1 gelas (250ml) susu UHT full cream.', cal: 320, prot: 10 },
+        { id: 'l3', time: '13:00', cat: 'Makan Utama 2', title: 'Makan Siang Warteg', detail: 'Nasi 1,5 porsi + dada/paha ayam + tahu/tempe + sayur.', cal: 680, prot: 32 },
+        { id: 'l4', time: '16:30', cat: 'Olahraga & Camilan 2', title: 'Calisthenics 25 Menit + Roti Kacang', detail: 'Push-up, Squat, Lunges, Plank lalu makan 2 roti gandum + selai kacang.', cal: 420, prot: 14 },
+        { id: 'l5', time: '19:30', cat: 'Makan Utama 3', title: 'Makan Malam Tinggi Protein', detail: 'Nasi 1 porsi + ikan kembung/tongkol/lele + sayur bening.', cal: 550, prot: 25 },
+        { id: 'l6', time: '22:00', cat: 'Istirahat', title: 'Tidur Malam Berkualitas (7-8 Jam)', detail: 'Matikan layar HP, biarkan tubuh memulihkan otot.', cal: 0, prot: 0 }
+      ],
+      shift1: [
+        { id: 's1_1', time: '05:45', cat: 'Makan Utama 1', title: 'Sarapan Wajib Sebelum Berangkat', detail: 'Nasi 1,5 porsi + telur dadar/ayam + tempe (atau 3 roti selai kacang + susu).', cal: 620, prot: 24 },
+        { id: 's1_2', time: '09:30', cat: 'Camilan 1', title: 'Camilan Istirahat Singkat', detail: '2 butir telur rebus + 1 buah pisang (bawa dari kost).', cal: 250, prot: 14 },
+        { id: 's1_3', time: '12:00', cat: 'Makan Utama 2', title: 'Makan Siang Jam Istirahat', detail: 'Nasi 1,5 porsi + ikan/ayam + tahu/tempe + kuah sayur.', cal: 680, prot: 30 },
+        { id: 's1_4', time: '15:45', cat: 'Camilan 2 & Latihan', title: 'Pulang Kerja: Roti Kacang + Susu UHT', detail: '2 roti gandum selai kacang + 250ml susu UHT. Lanjut latihan 20m jika jadwalnya.', cal: 480, prot: 16 },
+        { id: 's1_5', time: '19:00', cat: 'Makan Utama 3', title: 'Makan Malam di Warteg', detail: 'Nasi 1,5 porsi + ayam/lele/telur balado + sayur.', cal: 600, prot: 24 },
+        { id: 's1_6', time: '21:30', cat: 'Istirahat', title: 'Tidur Cepat (Bangun 05:00)', detail: 'Target tidur 7,5 jam agar tidak kelelahan di line produksi.', cal: 0, prot: 0 }
+      ],
+      shift2: [
+        { id: 's2_1', time: '08:00', cat: 'Makan Utama 1', title: 'Sarapan Pagi Setelah Bangun', detail: 'Nasi 1,5 porsi + 2 telur/ayam + tempe + sayur.', cal: 650, prot: 26 },
+        { id: 's2_2', time: '10:30', cat: 'Olahraga & Camilan 1', title: 'Calisthenics 20 Menit + Susu UHT', detail: 'Latihan di kost sebelum mandi, lanjut minum 250ml susu full cream + pisang.', cal: 300, prot: 10 },
+        { id: 's2_3', time: '13:30', cat: 'Makan Utama 2', title: 'Makan Siang Besar Sebelum Shift 2', detail: 'Nasi 1,5 porsi + ayam/ikan + tahu/tempe + sayur.', cal: 680, prot: 32 },
+        { id: 's2_4', time: '18:30', cat: 'Makan Utama 3', title: 'Makan Malam Istirahat Pabrik', detail: 'Nasi 1,5 porsi + lauk protein tinggi (ayam/ikan/telur).', cal: 620, prot: 26 },
+        { id: 's2_5', time: '23:30', cat: 'Camilan 2', title: 'Camilan Malam Sepulang Kerja', detail: '2 roti gandum + selai kacang + 1 telur rebus (jangan tidur perut kosong).', cal: 380, prot: 15 },
+        { id: 's2_6', time: '00:30', cat: 'Istirahat', title: 'Tidur Malam (00:30 - 07:30)', detail: 'Usahakan tidur penuh 7 jam sampai pagi.', cal: 0, prot: 0 }
+      ],
+      shift3: [
+        { id: 's3_1', time: '15:30', cat: 'Makan Utama 1', title: 'Makan Sore Setelah Bangun Tidur', detail: 'Nasi 1,5 porsi + ayam/ikan + tempe + sayur.', cal: 650, prot: 30 },
+        { id: 's3_2', time: '18:00', cat: 'Camilan 1', title: 'Susu UHT + Buah Pisang/Alpukat', detail: '250ml susu full cream + buah untuk cadangan energi malam.', cal: 320, prot: 10 },
+        { id: 's3_3', time: '21:00', cat: 'Makan Utama 2', title: 'Makan Malam Sebelum Berangkat Shift 3', detail: 'Nasi 1,5 porsi + telur dadar/ayam + tahu + sayur.', cal: 650, prot: 28 },
+        { id: 's3_4', time: '02:30', cat: 'Makan Utama 3', title: 'Makan Tengah Malam Istirahat Pabrik', detail: 'Nasi 1 porsi + lauk protein (ayam/ikan) + air putih cukup.', cal: 550, prot: 24 },
+        { id: 's3_5', time: '07:30', cat: 'Camilan 2', title: 'Sarapan Ringan Sebelum Tidur Pagi', detail: '2 roti selai kacang + 2 telur rebus + susu UHT agar otot tidak menyusut.', cal: 450, prot: 18 },
+        { id: 's3_6', time: '08:15', cat: 'Istirahat', title: 'Tidur Pagi (08:15 - 15:00)', detail: 'Gelapkan kamar kost & matikan notifikasi HP agar tidur nyenyak 6,5-7 jam.', cal: 0, prot: 0 }
+      ]
+    };
+
+    // ==========================================
+    // 3. STATE & PENYIMPANAN LOKAL (LOCALSTORAGE)
+    // ==========================================
+    let selectedDate = new Date();
+    selectedDate.setHours(0, 0, 0, 0);
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatIndoDate(date) {
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${days[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    function getCycleInfo(date) {
+      const cleanDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const diffTime = cleanDate.getTime() - ANCHOR_DATE.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      const cycleIndex = ((diffDays % 20) + 20) % 20;
+      return {
+        dayNumber: cycleIndex + 1,
+        pattern: CYCLE_PATTERN[cycleIndex]
+      };
+    }
+
+    function getCompletedTasks(dateKey) {
+      try {
+        return JSON.parse(localStorage.getItem('ar_bulking_tasks_' + dateKey)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCompletedTasks(dateKey, list) {
+      localStorage.setItem('ar_bulking_tasks_' + dateKey, JSON.stringify(list));
+    }
+
+    // ==========================================
+    // 4. RENDER UI
+    // ==========================================
+    function renderCycleStrip() {
+      const strip = document.getElementById('cycle-strip');
+      strip.innerHTML = '';
+      const shortLabels = { libur: 'LIBUR', shift1: 'SHIFT 1', shift2: 'SHIFT 2', shift3: 'SHIFT 3' };
+
+      for (let i = -2; i <= 7; i++) {
+        const d = new Date(selectedDate);
+        d.setDate(d.getDate() + i);
+        const info = getCycleInfo(d);
+        const chip = document.createElement('div');
+        chip.className = 'day-chip' + (i === 0 ? ' active' : '');
+        chip.innerHTML = `
+          <div class="d-num">${d.getDate()}/${d.getMonth() + 1}</div>
+          <div class="d-type">${shortLabels[info.pattern.type]}</div>
+        `;
+        chip.onclick = () => {
+          selectedDate = d;
+          renderAll();
+        };
+        strip.appendChild(chip);
+      }
+    }
+
+    function renderAll() {
+      const dateKey = formatDateKey(selectedDate);
+      const { dayNumber, pattern } = getCycleInfo(selectedDate);
+
+      document.getElementById('selected-date-label').textContent = formatIndoDate(selectedDate);
+      document.getElementById('cycle-day-label').textContent = `Siklus Hari ke-${dayNumber} dari 20 (Grup A)`;
+
+      // Banner Shift
+      const banner = document.getElementById('shift-banner');
+      banner.className = `shift-banner ${pattern.type}`;
+      document.getElementById('shift-badge').textContent = pattern.label;
+      document.getElementById('shift-title').textContent = pattern.title;
+      document.getElementById('shift-desc').textContent = pattern.desc;
+      document.getElementById('workout-tag').textContent = pattern.workout;
+
+      // Daftar Jadwal
+      const tasks = SCHEDULES[pattern.type];
+      const completed = getCompletedTasks(dateKey);
+      const listEl = document.getElementById('schedule-list');
+      listEl.innerHTML = '';
+
+      let earnedCal = 0;
+      let earnedProt = 0;
+
+      tasks.forEach(task => {
+        const isDone = completed.includes(task.id);
+        if (isDone) {
+          earnedCal += task.cal;
+          earnedProt += task.prot;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'task-card' + (isDone ? ' done' : '');
+        card.innerHTML = `
+          <div class="checkbox">${isDone ? '&#10003;' : ''}</div>
+          <div class="task-content">
+            <div class="task-header">
+              <span class="task-time">${task.time} WIB</span>
+              <span class="task-cat">${task.cat}</span>
+            </div>
+            <div class="task-title">${task.title}</div>
+            <div class="task-detail">${task.detail}</div>
+            ${task.cal > 0 ? `<div class="task-macros"><span>+${task.cal} kkal</span><span>&bull;</span><span>+${task.prot}g protein</span></div>` : ''}
+          </div>
+        `;
+
+        card.onclick = () => {
+          const current = getCompletedTasks(dateKey);
+          const idx = current.indexOf(task.id);
+          if (idx > -1) current.splice(idx, 1);
+          else current.push(task.id);
+          saveCompletedTasks(dateKey, current);
+          renderAll();
+        };
+
+        listEl.appendChild(card);
+      });
+
+      // Update Statistik
+      const pctCal = Math.min(100, Math.round((earnedCal / 2600) * 100));
+      const pctProt = Math.min(100, Math.round((earnedProt / 85) * 100));
+      const pctTask = tasks.length ? Math.round((completed.length / tasks.length) * 100) : 0;
+
+      document.getElementById('cal-progress').textContent = `${earnedCal.toLocaleString('id-ID')} / 2.600`;
+      document.getElementById('cal-bar').style.width = `${pctCal}%`;
+
+      document.getElementById('prot-progress').textContent = `${earnedProt} / 85g`;
+      document.getElementById('prot-bar').style.width = `${pctProt}%`;
+
+      document.getElementById('task-progress').textContent = `${pctTask}%`;
+      document.getElementById('task-count').textContent = `${completed.length}/${tasks.length} jadwal selesai`;
+      document.getElementById('task-bar').style.width = `${pctTask}%`;
+
+      renderCycleStrip();
+    }
+
+    // ==========================================
+    // 5. PELACAK BERAT BADAN
+    // ==========================================
+    function getWeightHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ar_bulking_weights'));
+        if (saved && saved.length) return saved;
+      } catch {}
+      return [{ date: '9 Des 2026 (Mulai)', weight: 45.0 }];
+    }
+
+    function renderWeights() {
+      const list = getWeightHistory();
+      const container = document.getElementById('weight-history');
+      container.innerHTML = '';
+
+      list.slice().reverse().forEach((item) => {
+        const bmi = (item.weight / (1.68 * 1.68)).toFixed(1);
+        const diff = (item.weight - 45.0).toFixed(1);
+        const diffLabel = diff > 0 ? `+${diff} kg` : `${diff} kg`;
+        const row = document.createElement('div');
+        row.className = 'weight-row';
+        row.innerHTML = `
+          <div>
+            <strong>${item.weight.toFixed(1)} kg</strong>
+            <span style="color: var(--primary); font-size: 0.74rem; margin-left: 6px;">(${diffLabel})</span>
+            <div style="font-size: 0.72rem; color: var(--muted);">${item.date}</div>
+          </div>
+          <span class="bmi-badge">BMI ${bmi}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    document.getElementById('weight-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('weight-input');
+      const val = parseFloat(input.value);
+      if (!val || val < 35 || val > 120) return;
+
+      const list = getWeightHistory();
+      const now = new Date();
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const dateStr = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+      list.push({ date: dateStr, weight: val });
+      localStorage.setItem('ar_bulking_weights', JSON.stringify(list));
+      input.value = '';
+      renderWeights();
+    });
+
+    // ==========================================
+    // 6. EVENT LISTENERS, JAM LIVE & FOOTER DINAMIS
+    // ==========================================
+    document.getElementById('prev-day').onclick = () => {
+      selectedDate.setDate(selectedDate.getDate() - 1);
+      renderAll();
+    };
+
+    document.getElementById('next-day').onclick = () => {
+      selectedDate.setDate(selectedDate.getDate() + 1);
+      renderAll();
+    };
+
+    document.getElementById('btn-today').onclick = () => {
+      selectedDate = new Date();
+      selectedDate.setHours(0, 0, 0, 0);
+      renderAll();
+    };
+
+    document.getElementById('reset-day-btn').onclick = () => {
+      const key = formatDateKey(selectedDate);
+      localStorage.removeItem('ar_bulking_tasks_' + key);
+      renderAll();
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      };
+    });
+
+    function updateClockAndFooter() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock-time').textContent = `${hh}:${mm}`;
+
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      document.getElementById('clock-date').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+      // Tahun Footer Otomatis (2026 -> 2026 - 2027 dst.)
+      const startYear = 2026;
+      const currentYear = now.getFullYear();
+      document.getElementById('copyright-year').textContent =
+        currentYear > startYear ? `${startYear} - ${currentYear}` : `${startYear}`;
+    }
+
+    updateClockAndFooter();
+    setInterval(updateClockAndFooter, 15000);
+    renderAll();
+    renderWeights();
+  </script>
+</body>
+</html>
